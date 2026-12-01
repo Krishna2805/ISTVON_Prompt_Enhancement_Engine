@@ -1,15 +1,13 @@
 # database.py - PostgreSQL Database Manager for ISTVON Prompt Engine
 try:
     import psycopg2
-    from psycopg2 import extras
     HAS_PSYCOPG2 = True
 except ImportError:
     HAS_PSYCOPG2 = False
 
 import json
 import time
-from datetime import datetime
-from typing import Dict, Any, Optional
+from typing import Dict, Optional
 from config import Config
 
 class DatabaseManager:

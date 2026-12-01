@@ -1,7 +1,6 @@
 # utils/logger.py
 import logging
 import sys
-from datetime import datetime
 from typing import Any, Optional
 import json
 

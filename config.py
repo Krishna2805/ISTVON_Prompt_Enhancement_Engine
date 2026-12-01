@@ -74,7 +74,6 @@ class Config:
     POSTGRES_USER = os.getenv('POSTGRES_USER', 'postgres')
     POSTGRES_PASSWORD = os.getenv('POSTGRES_PASSWORD', '')
     DATABASE_URL = os.getenv('DATABASE_URL', '')
-    DATABASE_TABLE = "prompt_log"
     
     # UI Configuration
     PAGE_TITLE = "ISTVON Prompt Enhancement Engine"

@@ -1,5 +1,5 @@
 # engine/completion_rules.py
-from typing import Dict, List, Any
+from typing import Dict, List
 
 class ISTVONCompletionEngine:
     """Apply rules to complete partial ISTVON mappings"""

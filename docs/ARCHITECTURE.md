@@ -119,7 +119,7 @@ ISTVON_Prompt_Enhancement_Engine/
 │   ├── test_pipeline.py
 │   └── test_rules.py
 └── examples/
-    ├── sample_outputs.json
+    ├── sample_outputs.json   # Historical examples; timings and verdict explanations are from an earlier release
     └── sample_prompts.txt
 ```
 

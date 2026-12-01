@@ -17,7 +17,6 @@ class TestLLMMapper(unittest.TestCase):
     def setUp(self):
         # Use explicit None to force no LLM model for unit tests
         self.llm_mapper = LLMISTVONMapper(api_key=None)
-        self.json_parser = JSONParser()
     
     def test_initialization_without_api_key(self):
         """Test LLM mapper initialization with explicit None api_key"""

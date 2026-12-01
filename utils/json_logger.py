@@ -2,7 +2,7 @@
 import json
 import os
 from datetime import datetime
-from typing import Dict, Any, Optional
+from typing import Optional
 
 class RuleEngineLogger:
     """JSON file logger for local rule engine decisions"""
@@ -34,29 +34,3 @@ class RuleEngineLogger:
         with open(self.log_file, 'a') as f:
             json.dump(log_entry, f)
             f.write('\n')
-    
-    def get_recent_logs(self, limit: int = 10) -> list:
-        """Get recent log entries"""
-        logs = []
-        try:
-            with open(self.log_file, 'r') as f:
-                for line in f:
-                    if line.strip():
-                        logs.append(json.loads(line.strip()))
-            return logs[-limit:] if logs else []
-        except (json.JSONDecodeError, FileNotFoundError):
-            return []
-    
-    def get_logs_by_verdict(self, verdict: str) -> list:
-        """Get logs filtered by verdict"""
-        logs = []
-        try:
-            with open(self.log_file, 'r') as f:
-                for line in f:
-                    if line.strip():
-                        log_entry = json.loads(line.strip())
-                        if log_entry.get('verdict') == verdict:
-                            logs.append(log_entry)
-            return logs
-        except (json.JSONDecodeError, FileNotFoundError):
-            return []
