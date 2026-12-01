@@ -39,7 +39,9 @@ flowchart TD
     end
 
     subgraph Telemetry & Response Generation
-        SchemaVal -->|Validated ISTVON JSON| LoggerLocal[Local JSON Logs: istvon_transformations_log.json & rule_engine_logs.json]
+        Broker -->|Regex verdict| DecisionLog[rule_engine_logs.json]
+        LLMSafety -->|LLM block| DecisionLog
+        SchemaVal -->|Validated ISTVON JSON| TransformationLog[istvon_transformations_log.json]
         SchemaVal -->|Validated ISTVON JSON| DBManager[DatabaseManager: database.py]
         DBManager -->|Optional PostgreSQL Write| Postgres[(PostgreSQL: prompt_log Table)]
         
@@ -149,7 +151,7 @@ ISTVON_Prompt_Enhancement_Engine/
 - **Key Functions/Classes**:
   - `ISTVONEngine`: Main pipeline orchestrator.
   - `ISTVONEngine.process_prompt(prompt)`: Executes the 9-step prompt transformation pipeline.
-  - `ISTVONEngine.generate_response_with_istvon(original_prompt, istvon_data)`: Re-prompts the configured LLM (Gemini or Groq) using the complete ISTVON specification as a structured system constraint.
+  - `ISTVONEngine.generate_response_with_istvon(original_prompt, istvon_data)`: Sends one prompt containing the original request and the populated Instructions, Sources, Tools, Variables, and Outcome fields. It omits Notifications.
   - `log_istvon_transformation(...)`: Writes end-to-end execution logs to `istvon_transformations_log.json`.
   - `main()`: Streamlit reactive UI lifecycle controller.
 - **Non-Obvious Details**:
@@ -185,7 +187,7 @@ ISTVON_Prompt_Enhancement_Engine/
 - **Key Functions/Classes**:
   - `ContextAnalyzer.analyze_prompt_context(prompt)`: Returns domain, complexity tier, specificity rating, and domain-specific rules.
   - `ContextAnalyzer._identify_domain(prompt)`: Keyword frequency analysis across `technical`, `business`, `creative`, `academic`, and `communication`. Defaults to `general`.
-  - `ContextAnalyzer._assess_complexity(prompt)`: Scores prompt complexity using mutually exclusive single-word lists, multi-word phrase bonuses (weight 2), and word-count thresholds (>40 words → complex).
+  - `ContextAnalyzer._assess_complexity(prompt)`: Adds one point for each matching keyword and two for each matching phrase. A prompt of 21–40 words adds half a point to medium, and a longer prompt adds one point to complex. The highest score wins, with medium as the default when all scores are zero.
   - `ContextAnalyzer._measure_specificity(prompt)`: Computes normalized score based on word density and precision indicators (`exact`, `particular`, etc.).
 - **Non-Obvious Details**:
   - Keyword lists are strictly lowercased and matched against `prompt.lower()`. Domain assignment uses `max()`, defaulting to the first maximum in case of ties.
@@ -448,7 +450,7 @@ python -m pytest tests/ -v
 3. **Network exposure**:
    - `.streamlit/config.toml` binds the server to `localhost` and turns off usage statistics. There is no login, rate limit or token cap, and Streamlit 1.28.0 has published advisories that need network access (CVE-2024-42474, CVE-2026-33682, GHSA-8qw9-gf7w-42x5; fixed in 1.30–1.54), so the app is meant to stay local.
 4. **Runtime Log Files**:
-   - Local JSONL logs (`rule_engine_logs.json`, `istvon_transformations_log.json`) are written on every request, whether or not PostgreSQL is configured, and are excluded from version control via `.gitignore`. UI downloads are served by the browser; the app writes no export files.
+   - Local logging works independently of PostgreSQL. The decision log records broker verdicts and any subsequent LLM block. The transformation log records completed mappings and generated responses. Git ignores both files. UI downloads are served by the browser; the app writes no export files.
 
 ---
 
